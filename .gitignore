@@ -1,0 +1,9 @@
+*.exe
+*.out
+*.o
+*.obj
+*.fs26s2
+
+
+# VS Code (keep build/debug configurations)
+.vscode/*
