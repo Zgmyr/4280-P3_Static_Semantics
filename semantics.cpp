@@ -17,6 +17,8 @@
 
 #include "semantics.h"
 #include "token.h"
+#include <iostream>
+#include <cstdlib>
 #include <vector>
 #include <utility>
 
@@ -29,8 +31,8 @@ class SymbolTable {
         std::vector<std::pair<Token, bool>> ST;
 
     public:
-        // create new variable definition & error if already defined
-        void insert(const Token&);
+        // inserts a new variable definition, returning false if already defined
+        bool insert(const Token&);
         
         // checks if a variable is defined & marks as used, returning success/failure
         bool verify(const Token&);
@@ -45,21 +47,40 @@ class SymbolTable {
 
 /* SymbolTable::insert:
  * Adds a variable definition to the symbol table, initially marked
- * unused. Reports an error and exits if the variable is already defined.
+ * unused. Returns true if inserted or false if already defined.
  */
-void SymbolTable::insert(const Token& var) {
+bool SymbolTable::insert(const Token& newVar) {
+    // check current ST for existing variable definition
+    for (const auto& definedVar : ST) {
 
+        // variable is already defined, indicate failure
+        if (definedVar.first.tokenInstance == newVar.tokenInstance)
+            return false;
+    }
+
+    // insert variable definition in symbol table & indicate success
+    ST.push_back({newVar, false});
     
-    return;
+    return true;
 }
 
 /* SymbolTable::verify:
  * Checks whether a variable has been defined and marks it as used.
  * Returns true if found, false otherwise.
  */
-bool SymbolTable::verify(const Token& var) {
+bool SymbolTable::verify(const Token& usedVar) {
+    // check current ST for existing variable definition
+    for (auto& definedVar : ST) {
+        
+        // mark this variable as used (if not already updated) & indicate success
+        if (definedVar.first.tokenInstance == usedVar.tokenInstance) {
+            definedVar.second = true;
+            return true;
+        }
+    }
 
-    return true;
+    // variable not found in symbol table, indicate failure
+    return false;
 }
 
 /* SymbolTable::checkVars:
@@ -67,6 +88,15 @@ bool SymbolTable::verify(const Token& var) {
  * a warning for each variable that was never used.
  */
 void SymbolTable::checkVars() {
+    // inspect each variable definition in ST
+    for (const auto& definedVar : ST) {
+
+        // issue warnings for unused variables
+        if (!definedVar.second) {
+            cout << "WARNING in P3: variable '" << definedVar.first.tokenInstance
+                << "' was defined (line " << definedVar.first.lineNum << ") but never used\n";
+        }
+    }
 
     return;
 }
@@ -78,9 +108,11 @@ void SymbolTable::checkVars() {
 /* traverseTree:
  * Recursively traverses the parse tree in preorder, inserting variable
  * definitions and verifying variable uses through the SymbolTable API.
- * Reports an error and exits if a variable use is undefined.
+ * Reports an error and exits for duplicate definitions or undefined uses.
  */
 static void traverseTree(node_t* root, SymbolTable& stv) {
+
+
 
     return;
 }
