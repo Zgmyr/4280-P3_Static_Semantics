@@ -14,7 +14,7 @@
 
 #include "parser.h"
 
-// traverses parse tree to process static semantics for variable definitons and usage
+// traverses parse tree to process static semantics for variable definitions and usage
 void processStaticSemantics(node_t*);
 
 #endif

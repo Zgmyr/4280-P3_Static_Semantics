@@ -21,6 +21,7 @@
 #include <cstdlib>
 #include <vector>
 #include <utility>
+#include <string>
 
 using namespace std;
 
@@ -97,8 +98,6 @@ void SymbolTable::checkVars() {
                 << "' was defined (line " << definedVar.first.lineNum << ") but never used\n";
         }
     }
-
-    return;
 }
 
 
@@ -111,10 +110,40 @@ void SymbolTable::checkVars() {
  * Reports an error and exits for duplicate definitions or undefined uses.
  */
 static void traverseTree(node_t* root, SymbolTable& stv) {
+    
+    // base case, end of subtree
+    if (root == nullptr)
+        return;
 
+    // check whether the current node contains an identifier token
+    if (!root->tokens.empty() && root->tokens[0].tokenID == IDtk) {
 
+        // process variable definitions on <vars> nodes
+        if (root->label == "vars") {
+            // insert variable to ST & report error + exit if already defined
+            if (!stv.insert(root->tokens[0])) {
+                cout << "ERROR in P3: variable '" << root->tokens[0].tokenInstance
+                    << "' (line " << root->tokens[0].lineNum << ") was defined previously\n";
+                
+                exit(1);
+            }
+        }
+        // process variable usage in other cases
+        else {
+            // verify prior definition & report error + exit if undefined
+            if (!stv.verify(root->tokens[0])) {
+                cout << "ERROR in P3: use of undefined variable '" << root->tokens[0].tokenInstance
+                    << "' (line " << root->tokens[0].lineNum << ")\n";
+                
+                exit(1);
+            }
+        }
+    }
 
-    return;
+    // recursive cases, traverse subtrees left-right
+    for (auto child : root->children) {
+        traverseTree(child, stv);
+    }
 }
 
 /* processStaticSemantics:
@@ -123,11 +152,12 @@ static void traverseTree(node_t* root, SymbolTable& stv) {
  */
 void processStaticSemantics(node_t* root) {
     // instantiate symbol table for variables (STV)
+    SymbolTable STV;
 
     // traverse parse tree to process variable definitions & usage
+    traverseTree(root, STV);
 
     // check symbol table for unused variables and report warnings
-
-    return;
+    STV.checkVars();
 }
 

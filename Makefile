@@ -1,12 +1,12 @@
 CXX = g++
 CXXFLAGS = -std=c++17 -Wall -Wextra
 
-TARGET = P2
+TARGET = P3
 
-$(TARGET): main.o scanner.o parser.o token.o
+$(TARGET): main.o scanner.o parser.o token.o semantics.o
 	$(CXX) $(CXXFLAGS) $^ -o $@
 
-%.o: %.cpp scanner.h parser.h token.h
+%.o: %.cpp scanner.h parser.h token.h semantics.h
 	$(CXX) $(CXXFLAGS) -c $<
 
 .PHONY: clean

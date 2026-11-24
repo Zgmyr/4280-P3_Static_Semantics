@@ -128,10 +128,7 @@ node_t* parser(ifstream& inputFile) {
     if (tk.tokenID != EOFtk)
         parserError(tk, EOFtk);
 
-    // done, explicit return
-    cout << "parser OK\n";
-    
-    // return parse tree root
+    // done, return parse tree root
     return root;
 }
 
