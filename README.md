@@ -4,7 +4,9 @@ CS4280 - Program Translation Project
 
 ### Overview
 
-WIP
+This program implements static semantic analysis for variable definitions and usage, building upon the lexical analyzer (P1) and recursive-descent parser (P2). It traverses the generated parse tree and uses a symbol table to enforce variable declaration and usage rules under a single global scope.
+
+The program detects duplicate variable definitions and undefined variable uses, reporting errors with the offending identifier and line number. Variables that are defined but never used generate warnings. Semantic errors terminate execution, while warnings allow processing to continue.
 
 ### Compilation & Usage
 
@@ -26,4 +28,6 @@ P3 supports three invocation methods:
 
 ### Side Notes
 
-WIP
+- Static semantic analysis uses preorder traversal of the parse tree to process variable definitions and uses.
+- A `SymbolTable` class encapsulates variable records and tracks whether each declared variable has been used.
+- Variables must be defined before use and cannot be defined more than once, regardless of block nesting.
